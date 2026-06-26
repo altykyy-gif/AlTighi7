@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>يحيى التيغي | حاسبة نتيجة النجاح</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef6f7;
+    --card:#ffffff;
+    --primary:#1f6f78;
+    --primary-dark:#155159;
+    --primary-light:#5fa8b3;
+    --primary-soft:#e3f2f4;
+    --text:#1f2d2f;
+    --muted:#62767a;
+    --success:#1f7a4d;
+    --success-bg:#e7f6ec;
+    --success-border:#bfe3cc;
+    --danger:#b3261e;
+    --danger-bg:#fdecea;
+    --danger-border:#f3c8c5;
+    --info-bg:#eef2fb;
+    --info-border:#cdd9f5;
+    --info-text:#2b4ea8;
+    --border:#d7e6e8;
+    --radius:16px;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(160deg, var(--bg) 0%, #ffffff 60%);
+    font-family:'Cairo', 'Tahoma', sans-serif;
+    color:var(--text);
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 60px;
+  }
+
+  .page{ width:100%; max-width:600px; }
+
+  .hero{ text-align:center; margin-bottom:26px; }
+
+  .seal{
+    width:64px; height:64px; margin:0 auto 14px;
+    border-radius:50%; background:var(--card);
+    border:3px solid var(--primary-light);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:18px; color:var(--primary);
+    box-shadow:0 6px 16px rgba(31,111,120,.18);
+  }
+
+  .hero h1{ margin:0; font-size:29px; font-weight:800; color:var(--primary-dark); letter-spacing:.5px; }
+  .hero p{ margin:6px 0 0; color:var(--muted); font-size:14.5px; }
+
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:26px 24px;
+    box-shadow:0 10px 30px rgba(31,111,120,.08);
+  }
+
+  .field-group{ margin-bottom:16px; }
+
+  label{ display:block; font-size:14px; font-weight:700; color:var(--primary-dark); margin-bottom:6px; }
+
+  select, input[type="number"]{
+    width:100%; padding:11px 14px; border:1.5px solid var(--border);
+    border-radius:10px; font-family:inherit; font-size:15px; color:var(--text);
+    background:#fbfdfd; transition:border-color .15s, box-shadow .15s;
+  }
+
+  select:focus, input[type="number"]:focus{
+    outline:none; border-color:var(--primary-light); box-shadow:0 0 0 3px var(--primary-soft);
+  }
+
+  .chips{ display:flex; gap:10px; margin:4px 0 18px; flex-wrap:wrap; }
+  .chip{
+    flex:1; min-width:130px; background:var(--primary-soft); border:1px solid var(--border);
+    border-radius:10px; padding:9px 12px; text-align:center;
+  }
+  .chip .chip-label{ font-size:11.5px; color:var(--muted); margin-bottom:3px; }
+  .chip .chip-value{ font-size:17px; font-weight:800; color:var(--primary-dark); }
+
+  .divider{ border:none; border-top:1px dashed var(--border); margin:18px 0; }
+
+  .hint{ font-size:12px; color:var(--muted); margin-top:-4px; }
+
+  #imtihanGroup.hidden{ display:none; }
+
+  .note-box{
+    background:var(--info-bg); border:1.5px solid var(--info-border); color:var(--info-text);
+    border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:16px; line-height:1.7;
+  }
+
+  button#calcBtn{
+    width:100%; padding:13px; border:none; border-radius:10px;
+    background:var(--primary); color:#fff; font-family:inherit;
+    font-size:16px; font-weight:700; cursor:pointer; transition:background .15s, transform .05s;
+  }
+  button#calcBtn:hover{ background:var(--primary-dark); }
+  button#calcBtn:active{ transform:scale(.99); }
+
+  .result{ margin-top:22px; border-radius:12px; padding:18px; border:1.5px solid var(--border); background:var(--primary-soft); }
+  .result.hidden{ display:none; }
+  .result.pass{ background:var(--success-bg); border-color:var(--success-border); }
+  .result.fail{ background:var(--danger-bg); border-color:var(--danger-border); }
+  .result.info{ background:var(--info-bg); border-color:var(--info-border); }
+
+  .result-title{ display:flex; align-items:center; gap:10px; font-size:19px; font-weight:800; margin-bottom:14px; }
+  .badge{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; color:#fff; flex:none; }
+  .pass .badge{ background:var(--success); }
+  .fail .badge{ background:var(--danger); }
+  .info .badge{ background:var(--info-text); }
+  .pass .result-title{ color:var(--success); }
+  .fail .result-title{ color:var(--danger); }
+  .info .result-title{ color:var(--info-text); }
+
+  .row{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; font-size:14.5px; border-bottom:1px solid rgba(0,0,0,.06); }
+  .row:last-child{ border-bottom:none; }
+  .row .label{ color:var(--text); font-weight:600; }
+  .row .value{ color:var(--muted); }
+  .cond-ok{ color:var(--success); font-weight:700; }
+  .cond-fail{ color:var(--danger); font-weight:700; }
+
+  .error-msg{
+    color:var(--danger); background:var(--danger-bg); border:1.5px solid var(--danger-border);
+    border-radius:10px; padding:10px 14px; font-size:14px; margin-top:14px;
+  }
+
+  footer{ margin-top:22px; text-align:center; font-size:12px; color:var(--muted); line-height:1.9; }
+  footer b{ color:var(--primary-dark); }
+
+  @media (max-width:420px){
+    .hero h1{ font-size:25px; }
+    .chips{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="hero">
+    <div class="seal">ي.ت</div>
+    <h1>يحيى التيغي</h1>
+    <p>حاسبة نتيجة النجاح في المادة الدراسية</p>
+  </div>
+
+  <div class="card">
+
+    <div class="field-group">
+      <label for="grade">الصف الدراسي</label>
+      <select id="grade"></select>
+    </div>
+
+    <div class="field-group">
+      <label for="subject">المادة الدراسية</label>
+      <select id="subject"></select>
+    </div>
+
+    <div class="field-group">
+      <label for="fasl">الفصل / المرحلة</label>
+      <select id="fasl">
+        <option value="f1">الفصل الأول</option>
+        <option value="f2">الفصل الثاني</option>
+        <option value="sum" selected>مجموع الفصلين</option>
+        <option value="r2">الدور الثاني</option>
+      </select>
+    </div>
+
+    <div class="chips">
+      <div class="chip">
+        <div class="chip-label">الدرجة الكبرى للمادة</div>
+        <div class="chip-value" id="chipTotal">--</div>
+      </div>
+      <div class="chip">
+        <div class="chip-label">الحد الأقصى للأعمال</div>
+        <div class="chip-value" id="chipAamalMax">--</div>
+      </div>
+      <div class="chip">
+        <div class="chip-label">الحد الأقصى للامتحان</div>
+        <div class="chip-value" id="chipExamMax">--</div>
+      </div>
+    </div>
+
+    <div id="condNote" class="note-box"></div>
+
+    <hr class="divider">
+
+    <div class="field-group">
+      <label for="aamal">درجة الأعمال</label>
+      <input type="number" id="aamal" min="0" inputmode="numeric" placeholder="مثال: 35">
+    </div>
+
+    <div class="field-group" id="imtihanGroup">
+      <label for="imtihan">درجة الامتحان</label>
+      <input type="number" id="imtihan" min="0" inputmode="numeric" placeholder="مثال: 28">
+    </div>
+    <p class="hint" id="noExamHint" style="display:none;">* لا يوجد امتحان مستقل عن درجة الأعمال في هذه المرحلة، أدخل الدرجة المحصّلة في خانة الأعمال فقط.</p>
+
+    <button id="calcBtn">احسب النتيجة</button>
+
+    <div id="result" class="result hidden"></div>
+
+  </div>
+
+  <footer>
+    تُحسب الدرجات الكبرى ونسب الأعمال والامتحان تلقائيًا وفق توزيع الدرجات الرسمي المعتمد لكل صف ومادة.<br>
+    يُشترط لدخول الامتحان النهائي نسبة حضور لا تقل عن <b>75%</b> من عدد الأيام الدراسية.
+  </footer>
+
+</div>
+
+<script>
+  // ===== قاعدة بيانات الصفوف والمواد =====
+  // type: A1 = نظام الفترتين بشرط واحد (40% من الدرجة الكبرى)
+  //       A2 = نظام الفترتين بشرطين (40% من الامتحان النهائي و50% من الدرجة الكبرى)
+  //       A3 = نظام الفترتين بشرطين (50% من الامتحان النهائي و50% من الدرجة الكبرى)
+  //       B  = نظام الفصلين الدراسيين بشرطين (40% من امتحاني الفصلين و50% من الدرجة الكبرى)
+
+  const GRADES = {
+    g45: { label:"الرابع والخامس", type:"A1", subjects:[
+      {name:"التربية الإسلامية", total:120},
+      {name:"اللغة العربية", total:160},
+      {name:"الكتابة (التعبير والإملاء والخط)", total:80},
+      {name:"اللغة الإنجليزية", total:120},
+      {name:"الحاسوب", total:40},
+      {name:"الرياضيات", total:200},
+      {name:"العلوم", total:120},
+      {name:"التاريخ", total:40},
+      {name:"الجغرافيا", total:40},
+    ]},
+    g6: { label:"السادس", type:"B", subjects:[
+      {name:"التربية الإسلامية", total:120},
+      {name:"اللغة العربية", total:160},
+      {name:"الكتابة (التعبير والإملاء والخط)", total:80},
+      {name:"اللغة الإنجليزية", total:160},
+      {name:"الحاسوب", total:80},
+      {name:"الرياضيات", total:200},
+      {name:"العلوم", total:120},
+      {name:"التاريخ", total:40},
+      {name:"الجغرافيا", total:40},
+    ]},
+    g78: { label:"السابع والثامن", type:"B", subjects:[
+      {name:"التربية الإسلامية", total:80},
+      {name:"اللغة العربية", total:160},
+      {name:"الكتابة (التعبير والإملاء والخط)", total:80},
+      {name:"اللغة الإنجليزية", total:160},
+      {name:"الحاسوب", total:80},
+      {name:"الرياضيات", total:200},
+      {name:"العلوم", total:160},
+      {name:"التاريخ", total:80},
+      {name:"الجغرافيا", total:80},
+    ]},
+    g9: { label:"التاسع", type:"A2", subjects:[
+      {name:"التربية الإسلامية", total:80},
+      {name:"اللغة العربية", total:160},
+      {name:"الكتابة (التعبير والإملاء والخط)", total:80},
+      {name:"اللغة الإنجليزية", total:160},
+      {name:"الحاسوب", total:80},
+      {name:"الرياضيات", total:200},
+      {name:"العلوم", total:200},
+      {name:"التاريخ", total:80},
+      {name:"الجغرافيا", total:80},
+    ]},
+    s1: { label:"الأول ثانوي", type:"B", subjects:[
+      {name:"التربية الإسلامية", total:80},
+      {name:"اللغة العربية", total:160},
+      {name:"اللغة الإنجليزية", total:160},
+      {name:"تقنية المعلومات", total:80},
+      {name:"الرياضيات", total:200},
+      {name:"الفيزياء", total:120},
+      {name:"الكيمياء", total:120},
+      {name:"الأحياء", total:120},
+      {name:"التاريخ", total:80},
+      {name:"الجغرافيا", total:80},
+      {name:"علم الاجتماع", total:40},
+    ]},
+    s2a: { label:"الثاني ثانوي أدبي", type:"B", subjects:[
+      {name:"التربية الإسلامية", total:80},
+      {name:"اللغة العربية", total:280},
+      {name:"اللغة الإنجليزية", total:200},
+      {name:"تقنية المعلومات", total:80},
+      {name:"الإحصاء", total:80},
+      {name:"التاريخ", total:120},
+      {name:"الجغرافيا", total:120},
+      {name:"الفلسفة", total:80},
+      {name:"علم الاجتماع", total:80},
+      {name:"التربية وعلم النفس", total:80},
+    ]},
+    s2i: { label:"الثاني ثانوي علمي", type:"B", subjects:[
+      {name:"التربية الإسلامية", total:80},
+      {name:"اللغة العربية", total:160},
+      {name:"اللغة الإنجليزية", total:160},
+      {name:"تقنية المعلومات", total:80},
+      {name:"الرياضيات", total:160},
+      {name:"الإحصاء", total:80},
+      {name:"الفيزياء", total:200},
+      {name:"الكيمياء", total:160},
+      {name:"الأحياء", total:120},
+    ]},
+    s3a: { label:"الثالث ثانوي أدبي", type:"A3", subjects:[
+      {name:"التربية الإسلامية", total:80},
+      {name:"اللغة العربية", total:280},
+      {name:"اللغة الإنجليزية", total:200},
+      {name:"تقنية المعلومات", total:80},
+      {name:"الإحصاء", total:120},
+      {name:"التاريخ", total:120},
+      {name:"الجغرافيا", total:120},
+      {name:"الفلسفة", total:80},
+      {name:"علم الاجتماع", total:80},
+      {name:"علم النفس", total:80},
+    ]},
+    s3i: { label:"الثالث ثانوي علمي", type:"A3", subjects:[
+      {name:"التربية الإسلامية", total:80},
+      {name:"اللغة العربية", total:160},
+      {name:"اللغة الإنجليزية", total:160},
+      {name:"تقنية المعلومات", total:80},
+      {name:"الرياضيات", total:200},
+      {name:"الإحصاء", total:80},
+      {name:"الفيزياء", total:200},
+      {name:"الكيمياء", total:160},
+      {name:"الأحياء", total:160},
+    ]},
+  };
+
+  const FASL_LABELS = { f1:"الفصل الأول", f2:"الفصل الثاني", sum:"مجموع الفصلين", r2:"الدور الثاني" };
+
+  // ===== عناصر الصفحة =====
+  const gradeEl     = document.getElementById('grade');
+  const subjectEl   = document.getElementById('subject');
+  const faslEl      = document.getElementById('fasl');
+  const chipTotal   = document.getElementById('chipTotal');
+  const chipAamal   = document.getElementById('chipAamalMax');
+  const chipExam    = document.getElementById('chipExamMax');
+  const condNote    = document.getElementById('condNote');
+  const aamalEl     = document.getElementById('aamal');
+  const imtihanEl   = document.getElementById('imtihan');
+  const imtihanGrp  = document.getElementById('imtihanGroup');
+  const noExamHint  = document.getElementById('noExamHint');
+  const resultEl    = document.getElementById('result');
+  const calcBtn     = document.getElementById('calcBtn');
+
+  // تعبئة قائمة الصفوف
+  Object.keys(GRADES).forEach(key => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = GRADES[key].label;
+    gradeEl.appendChild(opt);
+  });
+
+  function fillSubjects(){
+    subjectEl.innerHTML = '';
+    GRADES[gradeEl.value].subjects.forEach((s, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `${s.name} (${s.total})`;
+      subjectEl.appendChild(opt);
+    });
+  }
+
+  function currentSubject(){
+    return GRADES[gradeEl.value].subjects[subjectEl.value];
+  }
+
+  // حساب الحدود القصوى وشروط النجاح حسب نوع النظام والفصل المختار
+  function computeMaxes(type, total, fasl){
+    let aamalMax, examMax, conditions = [], singleStage = false;
+
+    if (type === 'A1'){
+      if (fasl === 'f1' || fasl === 'f2'){
+        aamalMax = 0.30*total; examMax = 0; singleStage = true;
+      } else {
+        aamalMax = 0.60*total; examMax = 0.40*total;
+        conditions = [
+          { text: 'تحقيق 40% فأكثر من الدرجة الكبرى للمادة',
+            ok: (a,e) => (a+e) >= Math.floor(0.40*total),
+            threshold: Math.floor(0.40*total) }
+        ];
+      }
+    } else if (type === 'A2'){
+      if (fasl === 'f1' || fasl === 'f2'){
+        aamalMax = 0.15*total; examMax = 0; singleStage = true;
+      } else {
+        aamalMax = 0.30*total; examMax = 0.70*total;
+        conditions = [
+          { text: 'تحقيق 40% فأكثر من درجة الامتحان النهائي',
+            ok: (a,e) => e >= Math.floor(0.40*examMax),
+            threshold: Math.floor(0.40*examMax) },
+          { text: 'تحقيق 50% فأكثر من الدرجة الكبرى للمادة',
+            ok: (a,e) => (a+e) >= Math.floor(0.50*total),
+            threshold: Math.floor(0.50*total) }
+        ];
+      }
+    } else if (type === 'A3'){
+      if (fasl === 'f1' || fasl === 'f2'){
+        aamalMax = 0.15*total; examMax = 0; singleStage = true;
+      } else {
+        aamalMax = 0.30*total; examMax = 0.70*total;
+        conditions = [
+          { text: 'تحقيق 50% فأكثر من درجة الامتحان النهائي',
+            ok: (a,e) => e >= Math.floor(0.50*examMax),
+            threshold: Math.floor(0.50*examMax) },
+          { text: 'تحقيق 50% فأكثر من الدرجة الكبرى للمادة',
+            ok: (a,e) => (a+e) >= Math.floor(0.50*total),
+            threshold: Math.floor(0.50*total) }
+        ];
+      }
+    } else { // B
+      if (fasl === 'f1' || fasl === 'f2'){
+        aamalMax = 0.20*total; examMax = 0.30*total; singleStage = true;
+      } else {
+        aamalMax = 0.40*total; examMax = 0.60*total;
+        conditions = [
+          { text: 'تحقيق 40% فأكثر من مجموع درجتي امتحاني نهاية الفصلين',
+            ok: (a,e) => e >= Math.floor(0.40*examMax),
+            threshold: Math.floor(0.40*examMax) },
+          { text: 'تحقيق 50% فأكثر من الدرجة الكبرى للمادة',
+            ok: (a,e) => (a+e) >= Math.floor(0.50*total),
+            threshold: Math.floor(0.50*total) }
+        ];
+      }
+    }
+    return { aamalMax, examMax, conditions, singleStage };
+  }
+
+  function fmt(n){ return Math.round(n*10)/10; }
+
+  function refreshDisplay(){
+    const grade = GRADES[gradeEl.value];
+    const subj = currentSubject();
+    const { aamalMax, examMax, conditions, singleStage } = computeMaxes(grade.type, subj.total, faslEl.value);
+
+    chipTotal.textContent = fmt(subj.total);
+    chipAamal.textContent = fmt(aamalMax);
+    chipExam.textContent  = examMax > 0 ? fmt(examMax) : '—';
+
+    if (examMax === 0){
+      imtihanGrp.classList.add('hidden');
+      noExamHint.style.display = 'block';
+    } else {
+      imtihanGrp.classList.remove('hidden');
+      noExamHint.style.display = 'none';
+    }
+
+    if (singleStage){
+      condNote.innerHTML = `هذه نتيجة <b>${FASL_LABELS[faslEl.value]}</b> فقط، وهي إعلامية ولا تمثّل نتيجة نهائية في المادة. شروط النجاح الرسمية تُطبَّق عند اختيار "مجموع الفصلين" أو "الدور الثاني".`;
+    } else {
+      const lines = conditions.map((c,i) => `${i===0?'الشرط الأول':'الشرط الثاني'}: ${c.text} (الحد المطلوب: ${c.threshold}).`).join('<br>');
+      condNote.innerHTML = `شروط النجاح في <b>${FASL_LABELS[faslEl.value]}</b>:<br>${lines}`;
+    }
+
+    resultEl.classList.add('hidden');
+  }
+
+  gradeEl.addEventListener('change', () => { fillSubjects(); refreshDisplay(); });
+  subjectEl.addEventListener('change', refreshDisplay);
+  faslEl.addEventListener('change', refreshDisplay);
+
+  fillSubjects();
+  refreshDisplay();
+
+  function showError(msg){
+    resultEl.className = 'result';
+    resultEl.innerHTML = `<div class="error-msg">${msg}</div>`;
+    resultEl.classList.remove('hidden');
+  }
+
+  calcBtn.addEventListener('click', () => {
+    const grade = GRADES[gradeEl.value];
+    const subj = currentSubject();
+    const fasl = faslEl.value;
+    const { aamalMax, examMax, conditions, singleStage } = computeMaxes(grade.type, subj.total, fasl);
+
+    const aamal = parseFloat(aamalEl.value);
+    const imtihan = examMax > 0 ? parseFloat(imtihanEl.value) : 0;
+
+    if (isNaN(aamal) || aamal < 0 || (examMax > 0 && (isNaN(imtihan) || imtihan < 0))){
+      showError('يرجى تعبئة الحقول المطلوبة بأرقام صحيحة لا تقل عن صفر.');
+      return;
+    }
+    if (aamal > aamalMax + 0.001){
+      showError(`درجة الأعمال المُدخلة أكبر من الحد الأقصى المسموح به (${fmt(aamalMax)}).`);
+      return;
+    }
+    if (examMax > 0 && imtihan > examMax + 0.001){
+      showError(`درجة الامتحان المُدخلة أكبر من الحد الأقصى المسموح به (${fmt(examMax)}).`);
+      return;
+    }
+
+    const total = aamal + imtihan;
+    const stageMax = aamalMax + examMax;
+
+    if (singleStage){
+      resultEl.className = 'result info';
+      resultEl.innerHTML = `
+        <div class="result-title"><span class="badge">ⓘ</span> نتيجة ${FASL_LABELS[fasl]}</div>
+        <div class="row"><span class="label">${subj.name}</span><span class="value">${grade.label}</span></div>
+        <div class="row"><span class="label">المجموع المحصَّل</span><span class="value">${fmt(total)} من ${fmt(stageMax)}</span></div>
+        <div class="row"><span class="label">النسبة</span><span class="value">${fmt(total/stageMax*100)}٪</span></div>
+      `;
+      resultEl.classList.remove('hidden');
+      return;
+    }
+
+    const checks = conditions.map(c => ({ ...c, passed: c.ok(aamal, imtihan) }));
+    const passed = checks.every(c => c.passed);
+
+    resultEl.className = 'result ' + (passed ? 'pass' : 'fail');
+    let rowsHtml = `
+      <div class="row"><span class="label">${subj.name} — ${grade.label}</span><span class="value">${FASL_LABELS[fasl]}</span></div>
+      <div class="row"><span class="label">مجموع الأعمال والامتحان</span><span class="value">${fmt(total)} من ${fmt(stageMax)}</span></div>
+      <div class="row"><span class="label">نسبة المجموع من الدرجة الكبرى</span><span class="value">${fmt(total/subj.total*100)}٪</span></div>
+    `;
+    checks.forEach((c,i) => {
+      rowsHtml += `<div class="row"><span class="label">${i===0?'الشرط الأول':'الشرط الثاني'}: ${c.text}</span><span class="${c.passed?'cond-ok':'cond-fail'}">${c.passed?'مُحقَّق ✓':'غير مُحقَّق ✕'}</span></div>`;
+    });
+
+    resultEl.innerHTML = `
+      <div class="result-title"><span class="badge">${passed?'✓':'✕'}</span>${passed?'ناجح':'راسب'}</div>
+      ${rowsHtml}
+    `;
+    resultEl.classList.remove('hidden');
+  });
+</script>
+
+</body>
+</html>
